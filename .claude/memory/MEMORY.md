@@ -2,3 +2,4 @@
 - [같은 계열 앱: gospelfix.profile](reference_gospelfix-profile-sibling.md) — JSON 분리·Supabase 스키마가 이미 구현된 더 진행된 버전, Phase 2 작업 전 참고
 - [git-commit-pusher는 Bash가 없어 커밋 불가](reference_git-commit-pusher-no-bash.md) — code-reviewer APPROVED 후 메인 세션이 직접 git 실행
 - [폼 빌더 기획과 진행 상태(2026-12-28)](project_form-builder-plan.md) — Supabase는 cms.api만 접근(이 저장소는 화면만), 003 SQL 작성됨·미실행, 로그인 방식 미정, mock 인증 위험
+- [한국어로 답변](feedback_korean-responses.md) — 모든 답변은 한국어로 (2026-12-28 교정)
