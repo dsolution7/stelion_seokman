@@ -19,11 +19,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - cms.api 호출은 **이 저장소의 서버 쪽**(Server Component, Route Handler, Server Action)에서 한다. cms.api의 `X-API-Key`는 서버 전용 환경변수로만 두고 `NEXT_PUBLIC_`을 붙이지 않는다 — 브라우저가 cms.api를 직접 부르면 키가 노출된다. 브라우저 → 이 저장소 Route Handler → cms.api 순서다.
 - 이 저장소에 Supabase 키(`NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY`)를 넣지 않는다. 새 코드에서 `@supabase/*`를 import하지 않는다.
 - DB 스키마·RLS·마이그레이션 작업은 cms.api 저장소(`supabase/migrations/`)에서 한다.
-- 현재 남아 있는 `lib/supabase/*`, `src/middleware.ts`의 세션 갱신, `hooks/useAuth.ts`, `(dashboard)`의 `profiles` 조회는 복사 원본의 잔재다. 이 구조로 기능을 확장하지 말고, 해당 영역을 손댈 때 cms.api API 호출로 교체한 뒤 `@supabase/ssr`·`@supabase/supabase-js` 의존성을 제거한다.
+- 복사 원본의 Supabase·Recoil·axios 잔재(`lib/supabase`, `lib/axios`, `store/`, `AuthProvider`)는 2026-12-28 폼 빌더 작업에서 제거했다. 다시 들이지 않는다.
 
 ## 명령어
 
-패키지 매니저는 **yarn**. 테스트 러너는 없다. 현재 `yarn.lock`과 `node_modules`가 없으므로 처음에 `yarn install`을 실행하고 생성된 `yarn.lock`을 커밋해야 한다.
+패키지 매니저는 **yarn**(`yarn.lock` 기준). 테스트 러너는 없다.
 
 ```bash
 yarn dev          # 개발 서버 (localhost:3000)
@@ -38,15 +38,21 @@ npx tsc --noEmit  # 타입체크 (strict)
 
 ### 두 영역: 공개 프로필 vs 대시보드
 
-- **공개 영역** (`src/app/page.tsx`, `/`): 로그인과 무관. `components/profile/*`를 조합한다.
-- **대시보드 영역** (`src/app/(dashboard)/`): Recoil이 붙은 미사용 스캐폴드(현재는 Supabase 인증 잔재가 붙어 있다 — 위 역할 분담 참고). `RecoilProvider`/`AuthProvider`는 루트 `layout.tsx`가 아니라 이 route group의 layout에만 둔다 — 공개 페이지에 인증 구독을 끌어들이지 않기 위한 의도적 설계다. 공개 페이지에 Recoil/auth 의존성을 끌어들이지 않는다.
+- **공개 영역** (로그인 무관): 프로필 `/`(`components/profile/*`)와 공개 폼 `/f/[slug]`(`components/forms/FormRenderer`). 공개 폼 제출은 `src/app/api/forms/[slug]/submit` Route Handler가 cms.api로 프록시한다(honeypot 포함).
+- **대시보드 영역** (`src/app/(dashboard)/`, 현재 폼 빌더 `/dashboard/forms`): 로그인 필요. `(dashboard)/layout.tsx`의 `requireSession()`이 세션을 확인한다.
+
+### 인증 (cms.api 위임)
+
+- 로그인 `/login`의 Server Action이 cms.api `POST /api/v1/auth/login`을 호출하고 토큰을 httpOnly 쿠키(`st_at`·`st_rt`·`st_exp`·`st_user`, `lib/auth/cookies.ts`)에 저장한다. 계정은 Supabase 대시보드에서 만들고 `profiles.role`이 `admin`/`client`여야 한다.
+- `src/middleware.ts`(matcher `/dashboard/:path*`)는 쿠키가 없으면 `/login`으로 보내고, 만료 60초 전이면 cms.api `refresh`로 갱신한다. Server Component는 쿠키를 쓸 수 없어서 갱신을 미들웨어에서 한다. 미들웨어는 UX 게이트일 뿐이고 실제 권한 경계는 cms.api `verifyBearer()`다(소유자 = 로그인 사용자).
+- `lib/auth/cookies.ts`는 미들웨어도 import하므로 `server-only`를 넣지 않는다. `lib/auth/session.ts`·`lib/cms-api.ts`·`lib/forms/api.ts`는 `server-only`다.
 
 ### 데이터 흐름 (Phase 1 → Phase 2)
 
 - 공개 페이지는 `src/lib/profile-data.ts`의 하드코딩 픽스처(`SITE_PROFILE`, `BUSINESS_HOURS`, `PORTFOLIO_CARDS`, `MINISTRY_CARDS`)를 쓴다. Phase 2에서 cms.api 서버사이드 조회로 교체되면 이 파일은 삭제될 예정이다. 타입은 `src/types/profile.types.ts`.
 - 카드 표시 순서 = 배열 순서(정렬 로직 없음).
-- cms.api 호출 클라이언트는 `lib/axios/`를 기반으로 한다. 현재 인스턴스는 `NEXT_PUBLIC_API_URL`을 읽고 `.env.example`의 변수명은 `NEXT_PUBLIC_API_BASE_URL`로 서로 다르며, 401 인터셉터는 존재하지 않는 `/login`으로 보낸다. 이 스캐폴드는 브라우저용이라, 실제로 쓸 때는 서버 전용 base URL·`X-API-Key`를 쓰도록 정리한다.
-- (잔재) `src/middleware.ts` → `lib/supabase/middleware.ts`는 세션 쿠키만 갱신하며 리다이렉트/보안 경계가 아니고, 환경변수가 없으면 조용히 건너뛴다. `lib/supabase/env.ts`도 비면 더미 값으로 대체한다. 역할 분담에 따라 제거 대상이다.
+- cms.api 호출은 `lib/cms-api.ts`의 `cmsFetch`(env `CMS_API_URL`·`CMS_API_KEY`, `X-API-Key` + 선택적 Bearer)만 거친다. 폼 API 래퍼는 `lib/forms/api.ts`(소유자 경로는 세션 토큰을 붙이고 401/403이면 `/login`으로 보낸다).
+- 폼 빌더: 질문은 `fields` 배열 하나로 저장되며 필드 `id`(uuid)는 응답 `fieldId`와 이어지므로 수정·이동 시 바꾸지 않는다. 새 폼은 생성 즉시 랜덤 8자 slug(`generateSlug`)로 고유 URL `${SITE_URL}/f/{slug}`를 갖고, 빌더에서 바꿀 수 있다(중복이면 cms.api 409 `SLUG_TAKEN`). 마감 일시는 KST 고정으로 입출력한다(hydration 불일치 방지). 화면 검증(`lib/forms/schema.ts`·`answers.ts`)은 cms.api `validation.ts`와 규칙을 맞춘 선검증이다.
 
 ### 스타일 레이어링 (순서 중요)
 

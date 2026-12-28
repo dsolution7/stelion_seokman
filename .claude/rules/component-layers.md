@@ -8,14 +8,13 @@
 | 계층 | 실제 폴더 | 판단 기준 |
 |------|-----------|-----------|
 | `shared` | `src/components/ui/` | 도메인 지식이 없고 props만으로 제어된다. 다른 프로젝트에 그대로 복사해도 동작한다 |
-| `features` | `src/components/[domain]/` (`profile/`, `auth/`, `dashboard/`) | 특정 도메인 데이터·액션(프로필 표시, 공유, 인증)에 묶여 있다 |
-| `providers` | `src/components/providers/` | 컨텍스트 공급자. `(dashboard)` layout에서만 감싼다 |
+| `features` | `src/components/[domain]/` (`profile/`, `forms/`, `auth/`, `dashboard/`) | 특정 도메인 데이터·액션(프로필 표시, 폼 빌더·응답, 인증)에 묶여 있다 |
 | `pages` | `src/app/**/page.tsx` | 라우트 단위 조합과 데이터 조회 담당. 자체 로직은 최소화 |
 
 ## 판단 순서
 
 1. 도메인 지식이 전혀 없는가? → `components/ui/`
-2. 프로필·인증·대시보드 중 하나의 데이터나 액션에 묶여 있는가? → `components/<그 도메인>/`
+2. 프로필·폼·인증·대시보드 중 하나의 데이터나 액션에 묶여 있는가? → `components/<그 도메인>/`
 3. 라우트 하나에서만 쓰이는 최상위 조합인가? → `app/**/page.tsx`
 
 애매하면 1→3 순서로 먼저 맞는 곳에서 멈춘다.
@@ -27,7 +26,8 @@
 | `components/ui/button.tsx`, `dialog.tsx` | shared | shadcn 프리미티브, 도메인 무관 |
 | `components/profile/ProfileHero.tsx` | features | `SiteProfile`·영업시간 데이터에 결합 |
 | `components/profile/QrShareSheet.tsx` | features | 프로필 공유라는 특정 액션 |
-| `components/auth/AuthProvider` | features | Supabase 세션 → Recoil 동기화 |
+| `components/forms/FormBuilder.tsx` | features | 폼 편집·저장 액션에 결합 |
+| `components/auth/LoginForm.tsx` | features | cms.api 로그인 Server Action 호출 |
 | `app/page.tsx` | pages | 프로필 데이터 조회 + profile 컴포넌트 배치 |
 
 ## 주의
