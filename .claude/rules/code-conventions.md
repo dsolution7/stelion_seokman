@@ -35,21 +35,19 @@
 ## 4. 두 영역: 공개 프로필 vs 대시보드
 
 - **공개 영역** (`src/app/page.tsx`, `/`): 로그인과 무관하다. Recoil·auth 의존성을 끌어들이지 않는다.
-- **대시보드 영역** (`src/app/(dashboard)/`): Supabase 인증 + Recoil. `RecoilProvider`/`AuthProvider`는
-  루트 `layout.tsx`가 아니라 이 route group의 layout에만 둔다 — 공개 페이지에서 불필요한
-  `supabase.auth.getSession()` 구독을 막기 위함이다.
+- **대시보드 영역** (`src/app/(dashboard)/`): Recoil(현재는 Supabase 인증 잔재가 붙은 미사용 스캐폴드).
+  `RecoilProvider`/`AuthProvider`는 루트 `layout.tsx`가 아니라 이 route group의 layout에만 둔다 —
+  공개 페이지에 인증 구독을 끌어들이지 않기 위함이다.
 
 ## 5. 데이터 흐름 (Phase 1 → Phase 2)
 
 - 공개 페이지는 현재 `src/lib/profile-data.ts`의 하드코딩 픽스처(`SITE_PROFILE`, `BUSINESS_HOURS`,
-  `PORTFOLIO_CARDS`, `MINISTRY_CARDS`)를 쓴다. Phase 2에서 Supabase 서버사이드 조회로 교체되면 이 파일은
+  `PORTFOLIO_CARDS`, `MINISTRY_CARDS`)를 쓴다. Phase 2에서 cms.api 서버사이드 조회로 교체되면 이 파일은
   삭제될 예정이다.
 - 카드 표시 순서 = 배열 순서. 정렬 로직이 없으니 순서를 바꿀 때는 배열 순서를 직접 바꾼다.
-- 이 앱은 Supabase를 **직접** 호출한다 (`lib/supabase/server.ts`, `client.ts`). 서버 컴포넌트는
-  `server.ts`, 클라이언트는 `client.ts`를 쓴다.
-- `lib/supabase/middleware.ts`는 세션 쿠키만 갱신하며 리다이렉트·보안 경계가 아니다. 환경변수가
-  없으면 조용히 건너뛴다. `env.ts`도 비어 있으면 더미 값으로 대체한다 — 대시보드에 실제 기능이
-  붙으면 production에서 throw하도록 바꿀 TODO가 코드에 있다.
+- 이 앱은 Supabase에 **접근하지 않는다.** 데이터는 `../stelion_seokman.cms.api`의 HTTP API를
+  이 앱의 서버 쪽에서 호출해 가져온다 (CLAUDE.md "저장소 역할 분담").
+- `lib/supabase/*`는 복사 원본의 잔재다. 새 코드에서 쓰지 않고, 해당 영역을 손댈 때 제거한다.
 - `lib/axios/`는 외부 API용 스캐폴드다. 인터셉터는 401에서 `/login`으로 보내는데 그 페이지는 아직 없다.
 
 ## 6. 스타일

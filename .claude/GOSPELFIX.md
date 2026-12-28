@@ -10,7 +10,7 @@
 
 - **코드는 적을수록 좋다** — 가장 좋은 코드는 작성하지 않은 코드다
 - **추상화는 세 번 반복될 때만 허용한다** — 두 번은 복사, 세 번째에 추출
-- **Supabase가 할 수 있는 것을 앱 코드로 구현하지 않는다** — RLS, Auth, Storage 우선
+- **Supabase가 할 수 있는 것을 앱 코드로 구현하지 않는다** — RLS, Auth, Storage 우선 (이 저장소에서는 cms.api가 Supabase를 맡으므로, cms.api API가 할 수 있는 것을 화면 코드로 구현하지 않는다)
 - **타입은 any 없이** — 타입 안전성은 협상 불가
 - **에러는 조용히 삼키지 않는다** — 모든 에러는 처리하거나 전파한다
 - **지금 필요한 것만 구현한다** — "나중에 유용할 것 같아서"는 금지
@@ -29,7 +29,7 @@
 3. [NEXT]    Next.js 내장 기능으로 처리되나? (Server Component, Server Action, Route Handler 등)
 4. [SUPA]    Supabase가 처리하나? (Auth, RLS, Storage)
 5. [PKG]     설치된 패키지로 되나? (zod, react-hook-form, shadcn/ui, recoil, sonner, swiper 등)
-6. [PATTERN] 기존 lib/supabase/, lib/axios/ 패턴 확장으로 되나?
+6. [PATTERN] 기존 lib/axios/ 등 패턴 확장으로 되나? (lib/supabase/는 잔재 — 확장 금지)
 7. [INLINE]  10줄 이하 인라인으로 해결되나?
 8. [BUILD]   위 모두 해당 없을 때만: 최소 구현, 최소 파일, 최소 의존성
 ```
