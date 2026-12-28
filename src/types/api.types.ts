@@ -1,12 +1,11 @@
+// cms.api 응답 봉투. 에러는 { error, code? }로 온다
 export interface ApiResponse<T = unknown> {
   data: T
-  message?: string
 }
 
-export interface ApiError {
-  message: string
+export interface ApiErrorBody {
+  error: string
   code?: string
-  status?: number
 }
 
 export interface PaginatedResponse<T> {
@@ -14,10 +13,4 @@ export interface PaginatedResponse<T> {
   total: number
   page: number
   limit: number
-  hasMore: boolean
-}
-
-export interface PaginationParams {
-  page?: number
-  limit?: number
 }

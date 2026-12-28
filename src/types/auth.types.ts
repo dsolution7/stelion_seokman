@@ -1,20 +1,21 @@
-import type { Session, User } from '@supabase/supabase-js'
+// cms.api POST /api/v1/auth/login·refresh 응답(data)과 같은 형태
+export type BuilderRole = 'admin' | 'client'
 
-export interface AuthState {
-  user: User | null
-  session: Session | null
-  isLoading: boolean
+export interface SessionUser {
+  id: string
+  email: string | null
+  role: BuilderRole
+}
+
+export interface AuthSession {
+  access_token: string
+  refresh_token: string
+  /** unix seconds */
+  expires_at: number
+  user: SessionUser
 }
 
 export interface LoginCredentials {
   email: string
   password: string
 }
-
-export interface RegisterCredentials {
-  email: string
-  password: string
-  fullName: string
-}
-
-export type OAuthProvider = 'google' | 'kakao'

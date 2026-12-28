@@ -1,5 +1,5 @@
 // Phase 1: 픽스처 데이터로 기존 정적 사이트를 1:1 포팅한 공개 프로필 페이지.
-// Phase 2에서 이 import를 Supabase 서버사이드 조회로 교체한다 (plan 2-3절).
+// Phase 2에서 이 import를 cms.api 서버사이드 조회로 교체한다 (Supabase는 cms.api만 접근).
 import { SITE_PROFILE, BUSINESS_HOURS, PORTFOLIO_CARDS, MINISTRY_CARDS } from '@/lib/profile-data'
 import ProfileHero from '@/components/profile/ProfileHero'
 import ContactSection from '@/components/profile/ContactSection'

@@ -1,43 +1,17 @@
-import { createClient } from '@/lib/supabase/server'
-import DashboardHeader from '@/components/dashboard/DashboardHeader'
-import RecoilProvider from '@/components/providers/RecoilProvider'
-import AuthProvider from '@/components/auth/AuthProvider'
+import type { Metadata } from 'next'
+import { requireSession } from '@/lib/auth/session'
+import DashboardSidebar from '@/components/dashboard/DashboardSidebar'
 
-// 공개 프로필(루트 "/")은 로그인 상태와 무관하므로 RecoilProvider/AuthProvider를
-// 루트 layout.tsx가 아니라 이 (dashboard) 그룹에만 둔다 — 공개 페이지에서 불필요한
-// supabase.auth.getSession() 구독이 일어나지 않게 하기 위함.
-async function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+export const metadata: Metadata = { robots: 'noindex, nofollow' }
 
-  const { data: profile } = user
-    ? await supabase
-        .from('profiles')
-        .select('full_name, avatar_url')
-        .eq('id', user.id)
-        .single()
-    : { data: null }
-
-  return (
-    <div className="min-h-screen bg-muted/40">
-      <DashboardHeader
-        email={user?.email ?? ''}
-        fullName={profile?.full_name ?? null}
-        avatarUrl={profile?.avatar_url ?? null}
-      />
-      <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
-    </div>
-  )
-}
-
+// 공개 프로필(/)·공개 폼(/f/*)은 로그인과 무관하므로 세션 확인은 이 (dashboard) 그룹에만 둔다
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user } = requireSession()
+
   return (
-    <RecoilProvider>
-      <AuthProvider>
-        <DashboardLayoutContent>{children}</DashboardLayoutContent>
-      </AuthProvider>
-    </RecoilProvider>
+    <div className="min-h-screen bg-muted/30 md:pl-60">
+      <DashboardSidebar email={user.email ?? ''} role={user.role} />
+      <main className="px-4 py-6 sm:px-8 lg:py-8">{children}</main>
+    </div>
   )
 }

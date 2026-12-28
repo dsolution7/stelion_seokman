@@ -3,9 +3,15 @@ import { Input as InputPrimitive } from "@base-ui/react/input"
 
 import { cn } from "@/lib/utils"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+// React 18은 함수 컴포넌트에 ref를 넘기지 않는다(ref-as-prop은 React 19부터). react-hook-form
+// register()가 ref로 DOM 값을 읽으므로 forwardRef가 없으면 입력값이 undefined로 저장된다.
+const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(function Input(
+  { className, type, ...props },
+  ref
+) {
   return (
     <InputPrimitive
+      ref={ref}
       type={type}
       data-slot="input"
       className={cn(
@@ -15,6 +21,6 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       {...props}
     />
   )
-}
+})
 
 export { Input }
