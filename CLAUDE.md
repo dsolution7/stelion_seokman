@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-정적 HTML 프로필 사이트를 Next.js 14(App Router)로 1:1 포팅한 공개 프로필 앱이다. 2026-12-28에 다른 저장소(`service.supabase.v2/frontend`)에서 통째로 복사해 왔기 때문에, 저장소 이름은 stelion_seokman이지만 화면 내용(이름·연락처·카드), `SITE_URL`(gospelfix.com), GA ID, OG 메타데이터는 아직 원본 GospelFix 소윤호 값이다. 이 값들을 "의도된 값"으로 가정하지 말고, 바꾸는 작업이면 실제 값을 사용자에게 확인한다. `package.json`의 `name`이 `"frontend"`인 것도 복사 잔재다.
+정적 HTML 프로필 사이트를 Next.js 14(App Router)로 1:1 포팅한 공개 프로필 앱이다. 2026-12-28에 다른 저장소(`service.supabase.v2/frontend`)에서 통째로 복사해 왔기 때문에, 저장소 이름은 stelion_seokman이지만 화면 내용(이름·연락처·카드), `SITE_URL`(gospelfix.com), GA ID, OG 메타데이터는 아직 원본 GospelFix 소윤호 값이다. 이 값들을 "의도된 값"으로 가정하지 말고, 바꾸는 작업이면 실제 값을 사용자에게 확인한다.
 
 같은 원본에서 출발해 더 진행된 앱이 `../../gospelfix.root/gospelfix.profile`에 있다(JSON 데이터 분리, `supabase/schema.sql`·`seed.mjs`). Phase 2 작업 전에 그쪽 구현을 먼저 참고한다. 형제 디렉터리 `../stelion_seokman.cms.api`는 별개의 CMS API 저장소다.
 
