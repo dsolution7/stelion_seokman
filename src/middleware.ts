@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { COOKIE, cookieOptions, isExpiringSoon, refreshSession, sessionCookieEntries } from '@/lib/auth/cookies'
+import { COOKIE, cookieOptions, isExpired, isExpiringSoon, refreshSession, sessionCookieEntries } from '@/lib/auth/cookies'
 
 // /dashboard 화면 진입 게이트. UX용 1차 차단일 뿐이고, 실제 권한 경계는
 // cms.api가 Bearer 토큰을 Supabase에 검증하는 verifyBearer()다.
@@ -8,10 +8,16 @@ export async function middleware(request: NextRequest) {
   const refreshToken = request.cookies.get(COOKIE.refresh)?.value
 
   if (!accessToken || !refreshToken) return toLogin(request)
-  if (!isExpiringSoon(request.cookies.get(COOKIE.expiresAt)?.value)) return NextResponse.next()
+  const expiresAt = request.cookies.get(COOKIE.expiresAt)?.value
+  if (!isExpiringSoon(expiresAt)) return NextResponse.next()
 
   const session = await refreshSession(refreshToken)
-  if (!session) return toLogin(request)
+  if (!session) {
+    // 동시 요청(prefetch 등)이 먼저 갱신해 refresh token이 회전됐으면 이쪽 갱신은 실패한다.
+    // 쓰던 access token이 아직 살아 있으면 로그아웃시키지 않고 통과시킨다 (새 쿠키는 먼저 끝난 응답이 심는다)
+    if (!isExpired(expiresAt)) return NextResponse.next()
+    return toLogin(request)
+  }
 
   // 이번 요청을 처리할 서버 컴포넌트도 새 토큰을 읽도록 요청 쿠키까지 갈아 끼운다
   const entries = sessionCookieEntries(session)

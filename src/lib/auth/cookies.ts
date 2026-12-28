@@ -1,4 +1,5 @@
 import type { AuthSession, SessionUser } from '@/types/auth.types'
+import { getCmsEnv } from '@/lib/cms-env'
 
 // 미들웨어(edge)와 서버 컴포넌트·액션이 함께 쓰는 쿠키 규칙.
 // 미들웨어는 react-server 조건으로 번들되지 않아 'server-only'를 import하면 안 되므로 여기 분리한다.
@@ -50,13 +51,19 @@ export function isExpiringSoon(expiresAt: string | undefined): boolean {
   return !Number.isFinite(exp) || exp - 60 <= Math.floor(Date.now() / 1000)
 }
 
+/** 실제로 만료됐는지 (갱신 실패 시 아직 쓸 수 있는 토큰인지 판단할 때) */
+export function isExpired(expiresAt: string | undefined): boolean {
+  const exp = Number(expiresAt)
+  return !Number.isFinite(exp) || exp <= Math.floor(Date.now() / 1000)
+}
+
 /** cms.api POST /api/v1/auth/refresh. 미들웨어에서도 쓰므로 cms-api.ts(server-only)를 거치지 않는다 */
 export async function refreshSession(refreshToken: string): Promise<AuthSession | null> {
-  const url = process.env.CMS_API_URL
-  const key = process.env.CMS_API_KEY
-  if (!url || !key) return null
+  const env = getCmsEnv()
+  if (!env) return null
+  const { url, key } = env
   try {
-    const res = await fetch(`${url.replace(/\/$/, '')}/api/v1/auth/refresh`, {
+    const res = await fetch(`${url}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'X-API-Key': key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: refreshToken }),

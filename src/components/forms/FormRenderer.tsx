@@ -121,7 +121,7 @@ export default function FormRenderer({ form }: { form: PublicForm }) {
                   render={({ field: f }) => (
                     <RadioGroup value={typeof f.value === 'string' ? f.value : ''} onValueChange={(v) => f.onChange(v)} aria-label={field.label}>
                       {field.options?.map((opt, j) => (
-                        <Label key={opt} className="cursor-pointer font-normal">
+                        <Label key={j} className="cursor-pointer font-normal">
                           <RadioGroupItem value={opt} id={`${id}-${j}`} />
                           {opt}
                         </Label>
@@ -139,8 +139,8 @@ export default function FormRenderer({ form }: { form: PublicForm }) {
                     const selected = Array.isArray(f.value) ? f.value : []
                     return (
                       <div className="space-y-2" role="group" aria-label={field.label}>
-                        {field.options?.map((opt) => (
-                          <Label key={opt} className="cursor-pointer font-normal">
+                        {field.options?.map((opt, j) => (
+                          <Label key={j} className="cursor-pointer font-normal">
                             <Checkbox
                               checked={selected.includes(opt)}
                               onCheckedChange={(checked) =>
@@ -167,8 +167,8 @@ export default function FormRenderer({ form }: { form: PublicForm }) {
                         <SelectValue placeholder="선택해주세요" />
                       </SelectTrigger>
                       <SelectContent>
-                        {field.options?.map((opt) => (
-                          <SelectItem key={opt} value={opt}>
+                        {field.options?.map((opt, j) => (
+                          <SelectItem key={j} value={opt}>
                             {opt}
                           </SelectItem>
                         ))}

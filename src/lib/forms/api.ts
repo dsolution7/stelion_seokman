@@ -23,6 +23,21 @@ export async function listForms(page = 1, limit = 50) {
   return ownerFetch<PaginatedResponse<Form>>(`/api/v1/forms?page=${page}&limit=${limit}`)
 }
 
+// cms.api 한 페이지 상한이 50이라 끝까지 이어 받는다. 폭주를 막으려고 1000개에서 멈춘다
+const ALL_FORMS_MAX_PAGES = 20
+
+/** 소유자의 폼 전부 (최근 수정순). 목록 화면 집계·응답 화면 폼 선택용 */
+export async function listAllForms() {
+  const first = await listForms(1, 50)
+  const forms = [...first.data]
+  for (let page = 2; forms.length < first.total && page <= ALL_FORMS_MAX_PAGES; page++) {
+    const { data } = await listForms(page, 50)
+    if (data.length === 0) break
+    forms.push(...data)
+  }
+  return { data: forms, total: first.total }
+}
+
 /** 남의 폼·없는 폼·잘못된 id는 null (화면에서 notFound 처리) */
 export async function getForm(id: string): Promise<Form | null> {
   try {

@@ -1,5 +1,6 @@
 import 'server-only'
 import type { ApiErrorBody } from '@/types/api.types'
+import { getCmsEnv } from '@/lib/cms-env'
 
 // cms.api 호출은 반드시 이 서버 전용 모듈을 거친다. CMS_API_KEY 하나로 폼 API가 열리므로
 // 'server-only'로 클라이언트 번들에 섞여 들어가는 걸 빌드 단계에서 막는다.
@@ -23,10 +24,9 @@ interface CmsFetchOptions {
 }
 
 function getEnv() {
-  const url = process.env.CMS_API_URL
-  const key = process.env.CMS_API_KEY
-  if (!url || !key) throw new CmsApiError(500, 'CMS_API_URL/CMS_API_KEY가 설정되지 않았습니다.')
-  return { url: url.replace(/\/$/, ''), key }
+  const env = getCmsEnv()
+  if (!env) throw new CmsApiError(500, 'CMS_API_URL/CMS_API_KEY가 설정되지 않았습니다.')
+  return env
 }
 
 function isErrorBody(value: unknown): value is ApiErrorBody {

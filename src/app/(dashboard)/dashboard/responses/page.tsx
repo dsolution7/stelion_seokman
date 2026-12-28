@@ -4,7 +4,7 @@ import { Inbox } from 'lucide-react'
 import type { FormResponse, ResponseStatus } from '@/types/form.types'
 import { RESPONSE_STATUSES } from '@/types/form.types'
 import { CmsApiError } from '@/lib/cms-api'
-import { listForms, listResponses } from '@/lib/forms/api'
+import { listAllForms, listResponses } from '@/lib/forms/api'
 import { isInputField } from '@/lib/forms/field-types'
 import { RESPONSE_STATUS_LABELS, RESPONSES_PAGE_SIZE } from '@/lib/forms/responses'
 import { cn } from '@/lib/utils'
@@ -36,7 +36,7 @@ function Empty({ message }: { message: string }) {
 // cms.api 관리자 /responses 화면을 옮긴 것. 그쪽은 env 고정 소유자로 Supabase를 직접 읽지만,
 // 여기서는 로그인한 사용자 소유 폼만 cms.api 응답 API로 읽는다
 export default async function ResponsesPage({ searchParams }: Props) {
-  const { data: forms } = await listForms(1, 50)
+  const { data: forms } = await listAllForms()
   const selected = forms.find((f) => f.id === searchParams.form) ?? forms[0]
   const status = (RESPONSE_STATUSES as readonly string[]).includes(searchParams.status ?? '')
     ? (searchParams.status as ResponseStatus)

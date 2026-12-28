@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { FileText, Plus } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import type { FormStatus } from '@/types/form.types'
-import { listForms } from '@/lib/forms/api'
+import { listAllForms } from '@/lib/forms/api'
 import { formPublicUrl } from '@/lib/forms/url'
 import { FORM_STATUS_DOT, FORM_STATUS_LABELS } from '@/lib/forms/status'
 import { cn } from '@/lib/utils'
-import { createFormAction } from '@/app/(dashboard)/dashboard/forms/actions'
 import FormShareDialog from '@/components/forms/FormShareDialog'
 import FormStatusBadge from '@/components/forms/FormStatusBadge'
-import { Button, buttonVariants } from '@/components/ui/button'
+import NewFormButton from '@/components/forms/NewFormButton'
+import { buttonVariants } from '@/components/ui/button'
 
 export const metadata: Metadata = { title: '내 폼' }
 export const dynamic = 'force-dynamic'
@@ -17,20 +17,9 @@ export const dynamic = 'force-dynamic'
 const dateFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeZone: 'Asia/Seoul' })
 const STAT_STATUSES: FormStatus[] = ['published', 'draft', 'closed']
 
-function NewFormButton() {
-  return (
-    <form action={createFormAction}>
-      <Button type="submit">
-        <Plus />새 폼
-      </Button>
-    </form>
-  )
-}
-
 export default async function FormsPage() {
-  // 목록은 한 화면에 최대 50개. 그 이상 쓰게 되면 페이지네이션을 붙인다
-  const { data: forms, total } = await listForms(1, 50)
-  // cms.api에 상태별 집계 API가 없어 불러온 목록에서 센다 (50개를 넘기면 집계 API가 필요하다)
+  const { data: forms, total } = await listAllForms()
+  // cms.api에 상태별 집계 API가 없어 불러온 목록에서 센다
   const counts = Object.fromEntries(
     STAT_STATUSES.map((s) => [s, forms.filter((f) => f.status === s).length])
   ) as Record<FormStatus, number>
