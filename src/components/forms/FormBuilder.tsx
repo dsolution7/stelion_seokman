@@ -1,9 +1,19 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useId, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { toast } from 'sonner'
 import { ChevronLeft, ExternalLink, Inbox, Plus, Save, Trash2 } from 'lucide-react'
 import type { Form, FormFieldType, FormStatus } from '@/types/form.types'
@@ -105,6 +115,22 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
       if (result && !result.ok) toast.error(result.error)
     })
 
+  // dnd-kit이 만드는 aria id가 SSR과 클라이언트에서 어긋나 hydration 경고가 나지 않게 고정한다
+  const dndId = useId()
+  // 클릭과 드래그를 구분하려고 8px 이상 움직여야 시작한다. 키보드(스페이스 + 방향키)로도 옮길 수 있다
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    move(
+      fields.findIndex((f) => f.id === active.id),
+      fields.findIndex((f) => f.id === over.id),
+    )
+  }
+
   const duplicate = (index: number) => {
     const source = methods.getValues(`fields.${index}`)
     // 응답의 fieldId와 이어지는 값이라 복제본에는 새 id를 준다
@@ -203,16 +229,19 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                   아직 질문이 없습니다. 아래에서 받고 싶은 정보를 추가해보세요.
                 </p>
               )}
-              {fields.map((field, index) => (
-                <FieldEditor
-                  key={field.key}
-                  index={index}
-                  total={fields.length}
-                  onMove={move}
-                  onDuplicate={duplicate}
-                  onRemove={remove}
-                />
-              ))}
+              <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+                <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
+                  {fields.map((field, index) => (
+                    <FieldEditor
+                      key={field.key}
+                      id={field.id}
+                      index={index}
+                      onDuplicate={duplicate}
+                      onRemove={remove}
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
               <FieldError message={errors.fields?.message ?? errors.fields?.root?.message} />
               <Select
                 items={ADD_ITEMS}
