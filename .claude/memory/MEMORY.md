@@ -4,4 +4,4 @@
 - [폼 빌더 기획과 진행 상태(2026-12-28)](project_form-builder-plan.md) — Supabase는 cms.api만 접근, 로그인은 cms.api 위임으로 확정·구현됨, cms.api auth API 미커밋, cms.api 관리자 응답 화면 삭제(API는 유지)
 - [한국어로 답변](feedback_korean-responses.md) — 모든 답변은 한국어로 (2026-12-28 교정)
 - [범위 판단을 맡긴 요청은 되묻지 말고 실행](feedback_decide-scope-dont-ask.md) — "관련 없는 것 삭제" 같은 요청에 AskUserQuestion을 거부당함, 직접 판단·보고
-- [STELIONASSET 브랜드 교체 진행 중(2026-12-29)](project_stelion-rebrand-in-progress.md) — 로그인만 심볼 로고+대문자 문구 적용, 대시보드 사이드바 Brand()는 미결
+- [STELIONASSET 브랜드 교체(2026-12-29)](project_stelion-rebrand-in-progress.md) — 로그인·대시보드 사이드바에 심볼 로고+대문자 문구 적용 완료, 두 곳을 같이 고칠 것
