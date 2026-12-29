@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import { logoutAction } from '@/app/(auth)/login/actions'
@@ -14,8 +15,8 @@ interface DashboardSidebarProps {
 function Brand() {
   return (
     <Link href="/dashboard/forms" className="flex items-center gap-2 font-semibold tracking-tight">
-      <span className="flex size-6 items-center justify-center rounded-md bg-primary text-xs text-primary-foreground">F</span>
-      폼 빌더
+      <Image src="/images/stelion-logo.png" alt="" width={24} height={30} />
+      STELIONASSET 폼 빌더
     </Link>
   )
 }
