@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { Controller, FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   closestCenter,
@@ -15,16 +15,16 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { toast } from 'sonner'
-import { ChevronLeft, ExternalLink, Inbox, Plus, Save, Trash2 } from 'lucide-react'
+import { ChevronLeft, Copy, ExternalLink, Inbox, MoreVertical, Plus, Trash2 } from 'lucide-react'
 import type { Form, FormFieldType, FormStatus } from '@/types/form.types'
 import { builderSchema, builderValuesToPatch, formToBuilderValues, newField, type BuilderValues } from '@/lib/forms/schema'
 import { BUILDER_FIELD_TYPES, FIELD_TYPE_LABELS } from '@/lib/forms/field-types'
 import { FORM_STATUS_HINTS, FORM_STATUS_LABELS } from '@/lib/forms/status'
-import { FORM_PATH_PREFIX } from '@/lib/forms/url'
-import { SITE_URL } from '@/lib/site-config'
-import { deleteFormAction, updateFormAction } from '@/app/(dashboard)/dashboard/forms/actions'
+import { FORM_PATH_PREFIX, formPublicPath } from '@/lib/forms/url'
+import { deleteFormAction, duplicateFormAction, updateFormAction } from '@/app/(dashboard)/dashboard/forms/actions'
 import FieldEditor, { FieldError } from '@/components/forms/FieldEditor'
 import FormShareDialog from '@/components/forms/FormShareDialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import FormStatusBadge from '@/components/forms/FormStatusBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -36,14 +36,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
 const ADD_ITEMS = Object.fromEntries(BUILDER_FIELD_TYPES.map((t) => [t, FIELD_TYPE_LABELS[t]]))
+
+// 헤더의 주 동작(저장·게시) 버튼 색
+const SAVE_BUTTON_CLASS = 'bg-emerald-500 text-white hover:bg-emerald-600'
 
 const STATUS_ACTIONS: { status: FormStatus; label: string }[] = [
   { status: 'draft', label: '초안으로' },
@@ -56,6 +59,8 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
   const [isSaving, startSaving] = useTransition()
   const [isChangingStatus, startStatus] = useTransition()
   const [isDeleting, startDeleting] = useTransition()
+  const [isDuplicating, startDuplicating] = useTransition()
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const methods = useForm<BuilderValues>({
     resolver: zodResolver(builderSchema),
@@ -74,9 +79,10 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [isDirty])
 
-  const onSave = handleSubmit((values) =>
+  // 상태를 함께 주면 내용 저장과 상태 변경을 요청 한 번으로 처리한다 (저장만 되고 게시는 안 되는 중간 상태가 없다)
+  const saveForm = (values: BuilderValues, status?: FormStatus) =>
     startSaving(async () => {
-      const result = await updateFormAction(form.id, builderValuesToPatch(values))
+      const result = await updateFormAction(form.id, { ...builderValuesToPatch(values), ...(status && { status }) })
       if (!result.ok) {
         if (result.code === 'SLUG_TAKEN') {
           setError('slug', { message: '이미 사용 중인 주소입니다. 다른 주소를 입력해주세요.' }, { shouldFocus: true })
@@ -86,15 +92,15 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
       }
       setForm(result.data)
       reset(formToBuilderValues(result.data))
-      toast.success('저장했습니다.')
-    }),
-    () => toast.error('입력값을 확인해주세요.'),
-  )
+      toast.success(status ? `저장 후 ${FORM_STATUS_LABELS[status]} 상태로 바꿨습니다.` : '저장했습니다.')
+    })
 
-  // 상태 변경은 내용 저장과 분리한다. 저장 안 된 편집이 섞여 게시되지 않게 먼저 저장을 요구한다
+  const onSave = handleSubmit((values) => saveForm(values), () => toast.error('입력값을 확인해주세요.'))
+
+  // 저장하지 않은 편집이 있으면 검증 후 함께 저장하며 상태를 바꾼다. 검증에 실패하면 상태도 바뀌지 않는다
   const changeStatus = (status: FormStatus) => {
     if (isDirty) {
-      toast.error('저장하지 않은 변경이 있습니다. 먼저 저장해주세요.')
+      void handleSubmit((values) => saveForm(values, status), () => toast.error('입력값을 확인해주세요.'))()
       return
     }
     startStatus(async () => {
@@ -107,6 +113,13 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
       toast.success(`${FORM_STATUS_LABELS[status]} 상태로 바꿨습니다.`)
     })
   }
+
+  // 성공하면 서버 액션이 복사본 편집 화면으로 redirect한다. 저장된 내용을 복사하므로 편집 중인 변경은 포함되지 않는다
+  const onDuplicate = () =>
+    startDuplicating(async () => {
+      const result = await duplicateFormAction(form.id)
+      if (result && !result.ok) toast.error(result.error)
+    })
 
   const onDelete = () =>
     startDeleting(async () => {
@@ -143,7 +156,7 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
         {/* 긴 폼에서도 저장 버튼에 바로 닿도록 상단에 붙인다. 레이아웃 main의 여백만큼 음수 마진으로 넓힌다 */}
         <div className="sticky top-14 z-20 -mx-4 -mt-6 mb-6 border-b bg-background/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 md:top-0 lg:-mt-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2">
-            <Link href="/dashboard/forms" className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })} aria-label="폼 목록">
+            <Link href="/dashboard/forms/list" className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })} aria-label="설문 목록">
               <ChevronLeft />
             </Link>
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -161,19 +174,51 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
               <FormShareDialog slug={form.slug} title={form.title} isPublished={form.status === 'published'} />
               {form.status === 'published' && (
                 <a
-                  href={`${FORM_PATH_PREFIX}${form.slug}`}
+                  href={formPublicPath(form.slug)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: 'outline', size: 'sm' })}
                 >
                   <ExternalLink />
-                  열기
+                  미리보기
                 </a>
               )}
-              <Button type="submit" size="sm" disabled={isSaving || !isDirty}>
-                <Save />
-                {isSaving ? '저장 중…' : '저장'}
-              </Button>
+              {/* 게시 전에는 "임시저장"(상태 유지)과 "게시"(저장 후 바로 게시)로 나눈다. 게시 중이면 "저장" 하나다 */}
+              {form.status !== 'published' && (
+                <Button type="submit" variant="outline" size="sm" disabled={isSaving || isChangingStatus || !isDirty}>
+                  {isSaving ? '저장 중…' : '임시저장'}
+                </Button>
+              )}
+              {form.status === 'published' ? (
+                <Button type="submit" size="sm" className={SAVE_BUTTON_CLASS} disabled={isSaving || !isDirty}>
+                  {isSaving ? '저장 중…' : '저장'}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  className={SAVE_BUTTON_CLASS}
+                  disabled={isSaving || isChangingStatus}
+                  onClick={() => changeStatus('published')}
+                >
+                  게시
+                </Button>
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon-sm" aria-label="더보기" />}>
+                  <MoreVertical />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem disabled={isDuplicating} onClick={onDuplicate}>
+                    <Copy />
+                    설문 복사
+                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+                    <Trash2 />
+                    삭제
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
@@ -197,9 +242,8 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="form-slug">공개 주소</Label>
-                  <div className="flex items-center rounded-lg border focus-within:ring-3 focus-within:ring-ring/50">
+                  <div className="flex items-center rounded-lg border focus-within:ring-[3px] focus-within:ring-ring/50">
                     <span className="truncate pl-2.5 font-mono text-xs text-muted-foreground">
-                      {SITE_URL}
                       {FORM_PATH_PREFIX}
                     </span>
                     <Input
@@ -280,7 +324,7 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                     type="button"
                     size="sm"
                     variant={a.status === 'published' ? 'default' : 'outline'}
-                    disabled={isChangingStatus}
+                    disabled={isChangingStatus || isSaving}
                     onClick={() => changeStatus(a.status)}
                   >
                     {a.label}
@@ -301,7 +345,11 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="form-close">마감 일시 (한국 시간)</Label>
-                  <Input id="form-close" type="datetime-local" {...register('close_at')} />
+                  <Controller
+                    control={control}
+                    name="close_at"
+                    render={({ field: f }) => <DateTimePicker id="form-close" value={f.value} onChange={f.onChange} placeholder="마감 없음" />}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="form-success">제출 완료 문구</Label>
@@ -310,37 +358,25 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                 </div>
               </CardContent>
             </Card>
-
-            <Card className="ring-destructive/20">
-              <CardHeader>
-                <CardTitle>폼 삭제</CardTitle>
-                <CardDescription>받은 응답까지 함께 삭제되며 되돌릴 수 없습니다.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Dialog>
-                  <DialogTrigger render={<Button type="button" variant="destructive" size="sm" />}>
-                    <Trash2 />
-                    삭제
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>폼을 삭제할까요?</DialogTitle>
-                      <DialogDescription>
-                        &lsquo;{form.title}&rsquo; 폼과 지금까지 받은 응답이 모두 삭제되며 되돌릴 수 없습니다.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                      <DialogClose render={<Button type="button" variant="outline" />}>취소</DialogClose>
-                      <Button type="button" variant="destructive" disabled={isDeleting} onClick={onDelete}>
-                        삭제
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </CardContent>
-            </Card>
           </aside>
         </div>
+
+        <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>폼을 삭제할까요?</DialogTitle>
+              <DialogDescription>
+                &lsquo;{form.title}&rsquo; 폼과 지금까지 받은 응답이 모두 삭제되며 되돌릴 수 없습니다.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose render={<Button type="button" variant="outline" />}>취소</DialogClose>
+              <Button type="button" variant="destructive" disabled={isDeleting} onClick={onDelete}>
+                삭제
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </form>
     </FormProvider>
   )

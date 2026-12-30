@@ -13,7 +13,7 @@ export default function NewFormButton() {
   const create = () =>
     startTransition(async () => {
       const result = await createFormAction()
-      if (!result.ok) toast.error(result.error)
+      if (result && !result.ok) toast.error(result.error)
     })
 
   return (

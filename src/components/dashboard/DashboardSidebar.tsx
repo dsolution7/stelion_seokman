@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { LogOut } from 'lucide-react'
-import { logoutAction } from '@/app/(auth)/login/actions'
+import { logoutAction } from '@/app/actions'
 import type { BuilderRole } from '@/types/auth.types'
 import DashboardNav from '@/components/dashboard/DashboardNav'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'

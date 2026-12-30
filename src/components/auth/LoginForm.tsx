@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { loginAction } from '@/app/(auth)/login/actions'
+import { loginAction } from '@/app/actions'
 import { loginSchema } from '@/lib/auth/schema'
 import type { LoginCredentials } from '@/types/auth.types'
 import { Button } from '@/components/ui/button'

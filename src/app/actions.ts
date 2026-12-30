@@ -39,5 +39,5 @@ export async function logoutAction() {
     await cmsFetch('/api/v1/auth/logout', { method: 'POST', token: session.accessToken }).catch(() => {})
   }
   clearSession()
-  redirect('/login')
+  redirect('/')
 }

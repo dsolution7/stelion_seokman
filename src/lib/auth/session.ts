@@ -21,7 +21,7 @@ export function getSession(): CurrentSession | null {
 /** 세션이 없으면 로그인으로 보낸다. 미들웨어를 우회한 경로(Server Action 등)의 안전망 */
 export function requireSession(): CurrentSession {
   const session = getSession()
-  if (!session) redirect('/login')
+  if (!session) redirect('/')
   return session
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { toast } from 'sonner'
 import { Copy, Download, QrCode } from 'lucide-react'
-import { formPublicUrl } from '@/lib/forms/url'
+import { formShareUrl } from '@/lib/forms/url'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
@@ -18,18 +18,17 @@ interface FormShareDialogProps {
 
 export async function copyFormUrl(slug: string) {
   try {
-    await navigator.clipboard.writeText(formPublicUrl(slug))
+    await navigator.clipboard.writeText(formShareUrl(slug))
     toast.success('링크를 복사했습니다.')
   } catch {
     toast.error('복사하지 못했습니다. 주소를 직접 선택해 복사해주세요.')
   }
 }
 
-// QrShareSheet(공개 프로필)는 profile.css 스코프에 묶여 있어 대시보드에서는 shadcn Dialog로 따로 둔다
 export default function FormShareDialog({ slug, title, isPublished }: FormShareDialogProps) {
   const [open, setOpen] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const url = formPublicUrl(slug)
+  const url = formShareUrl(slug)
 
   useEffect(() => {
     if (!open) return

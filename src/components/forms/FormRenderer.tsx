@@ -17,6 +17,7 @@ import { isInputField } from '@/lib/forms/field-types'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -70,7 +71,7 @@ export default function FormRenderer({ form }: { form: PublicForm }) {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-emerald-500/10">
-            <CheckCircle2 className="size-6 text-emerald-600" />
+            <CheckCircle2 className="size-6 text-emerald-400" />
           </span>
           <div className="space-y-1">
             <p className="text-lg font-semibold">제출 완료</p>
@@ -112,7 +113,15 @@ export default function FormRenderer({ form }: { form: PublicForm }) {
               {field.type === 'phone' && (
                 <Input id={id} type="tel" autoComplete="tel" placeholder="010-1234-5678" aria-invalid={!!error} {...register(name)} />
               )}
-              {field.type === 'date' && <Input id={id} type="date" className="w-fit" aria-invalid={!!error} {...register(name)} />}
+              {field.type === 'date' && (
+                <Controller
+                  control={control}
+                  name={name}
+                  render={({ field: f }) => (
+                    <DatePicker id={id} value={typeof f.value === 'string' ? f.value : ''} onChange={f.onChange} aria-invalid={!!error} />
+                  )}
+                />
+              )}
 
               {field.type === 'radio' && (
                 <Controller
