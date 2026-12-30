@@ -9,4 +9,4 @@
 - [배포 도메인 교체 대기(2026-12-30)](project_deploy-domain-pending.md) — Vercel 배포 후 주소 받으면 SITE_URL·공유링크·OG 교체
 - [Tailwind v3 vs shadcn v4 문법 함정](project_tailwind-v3-shadcn-v4-trap.md) — shadcn add 후 v4 문법 변환·forwardRef 필요, 안 하면 조용히 깨짐
 - [dev 서버 중 yarn build 금지](feedback_no-build-while-dev.md) — .next 오염으로 스타일 소실, tsc·lint까지만
-- [프로필 설정·회색 테마 작업(2026-12-30)](project_dashboard-profile-and-theme-2026-12-30.md) — 미커밋, cms.api 마이그레이션 005 사용자 실행 대기, 카드는 bg-card·바탕은 bg-background
+- [프로필 설정·회색 테마 작업(2026-12-30)](project_dashboard-profile-and-theme-2026-12-30.md) — 커밋·푸시·마이그레이션 005 실행 완료, 후속 Minor 남음, 카드는 bg-card·바탕은 bg-background
