@@ -11,9 +11,9 @@
 ## 적용 대상
 
 - `src/components/ui/*`의 shadcn/ui 프리미티브 (Button, Card, Dialog, Input 등)
-- 여러 컴포넌트가 쓰는 훅 (`useShareProfile` 등)
+- 여러 컴포넌트가 쓰는 훅
 - 공용 유틸 (`lib/utils.ts`의 `cn()`, `lib/site-config.ts`)
-- `tailwind.config.ts` 토큰, `styles/profile.css`의 `.gf-profile-page` CSS 변수
+- `tailwind.config.ts` 토큰, `globals.css` 테마 변수
 
 ## 사례: tailwind-merge 덮어쓰기
 
@@ -29,12 +29,6 @@
 ```
 
 서로 다른 관심사를 서로 다른 CSS 속성으로 나누면, 한쪽을 덮어써도 다른 쪽이 깨지지 않는다.
-
-## 사례: 공유 중복 방지 플래그
-
-`useShareProfile`의 `isSharing`은 모듈 스코프 변수다. 히어로·액션행·플로팅 바 세 곳의 공유
-버튼이 플래그 하나를 공유해야 중복 실행이 막힌다. 호출 컴포넌트마다 `useRef`로 바꾸면 이
-보장이 깨진다.
 
 ## 판단 기준
 

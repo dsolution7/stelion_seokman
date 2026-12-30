@@ -29,7 +29,7 @@ export async function middleware(request: NextRequest) {
 
 function toLogin(request: NextRequest) {
   const url = request.nextUrl.clone()
-  url.pathname = '/login'
+  url.pathname = '/'
   url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`
   const response = NextResponse.redirect(url)
   for (const name of Object.values(COOKIE)) response.cookies.delete(name)

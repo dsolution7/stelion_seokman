@@ -16,12 +16,12 @@
 
 | 대상 | 규칙 | 예 |
 |------|------|----|
-| 주석 | 한국어, "무엇"이 아니라 "왜" | `// container 바깥에 있어야 position:fixed가 뷰포트 기준으로 동작한다` |
-| 식별자 | 영어 | `useShareProfile` |
-| 컴포넌트 파일 | PascalCase | `ProfileHero.tsx` |
+| 주석 | 한국어, "무엇"이 아니라 "왜" | `// 미들웨어가 갱신한 쿠키를 서버 컴포넌트가 읽도록 요청 쿠키도 바꾼다` |
+| 식별자 | 영어 | `loginAction` |
+| 컴포넌트 파일 | PascalCase | `FormBuilder.tsx` |
 | shadcn 프리미티브 | 소문자 (CLI 생성 그대로) | `button.tsx` |
 | 훅 | `use` 접두사, `src/hooks/` | `useAuth.ts` |
-| 타입 파일 | `<domain>.types.ts` | `profile.types.ts` |
+| 타입 파일 | `<domain>.types.ts` | `form.types.ts` |
 | Recoil atom / selector | `xxxAtom` / `xxxSelector` | `authUserAtom`, `isAuthenticatedSelector` |
 
 - 경로 별칭 `@/*` → `./src/*`를 쓴다. 상위 상대경로(`../../`)는 쓰지 않는다.
@@ -32,18 +32,14 @@
 - 도메인 타입은 `src/types/<domain>.types.ts`에 두고 재사용한다.
 - 타입만 가져올 때는 `import type`.
 
-## 4. 두 영역: 공개 프로필 vs 대시보드
+## 4. 두 영역: 공개 vs 대시보드
 
-- **공개 영역** (`/`, `/f/[slug]`): 로그인과 무관하다. 세션·auth 의존성을 끌어들이지 않는다.
+- **공개 영역** (`/` 로그인, `/f/[slug]`): 세션이 없어도 열린다. 폼 제출 등에 auth 의존성을 끌어들이지 않는다.
 - **대시보드 영역** (`src/app/(dashboard)/`): cms.api 로그인 세션(httpOnly 쿠키)이 필요하다.
   세션 확인은 이 route group의 layout(`requireSession()`)과 `/dashboard` 전용 미들웨어에서만 한다.
 
-## 5. 데이터 흐름 (Phase 1 → Phase 2)
+## 5. 데이터 흐름
 
-- 공개 페이지는 현재 `src/lib/profile-data.ts`의 하드코딩 픽스처(`SITE_PROFILE`, `BUSINESS_HOURS`,
-  `PORTFOLIO_CARDS`, `MINISTRY_CARDS`)를 쓴다. Phase 2에서 cms.api 서버사이드 조회로 교체되면 이 파일은
-  삭제될 예정이다.
-- 카드 표시 순서 = 배열 순서. 정렬 로직이 없으니 순서를 바꿀 때는 배열 순서를 직접 바꾼다.
 - 이 앱은 Supabase에 **접근하지 않는다.** 데이터는 `../stelion_seokman.cms.api`의 HTTP API를
   이 앱의 서버 쪽에서 호출해 가져온다 (CLAUDE.md "저장소 역할 분담").
 - cms.api 호출은 서버 전용 `lib/cms-api.ts`(`cmsFetch`)를 거친다. 브라우저에서 필요하면 Route Handler나
@@ -51,25 +47,22 @@
 
 ## 6. 스타일
 
-- `layout.tsx`의 import 순서 `globals.css`(Tailwind preflight) → `styles/profile.css`(기존 디자인)를
-  유지한다. 같은 element 선택자가 충돌하면 `profile.css`가 이겨야 한다.
-- 공개 프로필은 `profile.css` 클래스와 `.gf-profile-page` 스코프 CSS 변수를 쓴다. 대시보드와
-  `components/ui/`는 Tailwind + shadcn 토큰을 쓴다. 두 체계를 섞지 않는다.
+- `layout.tsx`는 `globals.css`(Tailwind)만 import한다. 프로필용 `profile.css`는 삭제됐다.
 - 조건부 클래스는 `cn()`(`lib/utils.ts`).
 - shadcn/ui는 **base-nova**(`@base-ui/react`) 스타일이다. `asChild`가 없으므로 링크 버튼은
   `<Link className={buttonVariants()}>` 패턴을 쓴다.
-- 토스트는 `sonner`, 캐러셀은 `swiper`.
+- 토스트는 `sonner`.
 
 ## 7. 컴포넌트
 
 - 서버 컴포넌트가 기본. 훅·이벤트 핸들러·브라우저 API가 필요할 때만 `'use client'`.
-- `position: fixed` 요소는 `.container` 바깥에 둔다 (`FloatingActions` 참고).
 - UI 버전 실험은 파일 복제가 아니라 컴포넌트 + `mode` prop으로 한다.
 
 ## 8. 고정값
 
-- 공유·QR·OG URL은 `src/lib/site-config.ts`의 `SITE_URL` 한 곳에서 관리한다. `window.location`으로
-  구하지 않는다 — 로컬 주소가 공유 링크나 QR에 노출되는 걸 막기 위함이다.
+- 폼 공유 링크·QR은 `lib/forms/url.ts`의 `formShareUrl`(접속한 `window.location.origin` 기준)로 만든다.
+  로컬에서 만든 링크에는 로컬 주소가 담기므로 실서버에서 공유한다. `src/lib/site-config.ts`의 `SITE_URL`은
+  OG·canonical 메타데이터 전용이다.
 - GA 측정 ID는 `layout.tsx`에 하드코딩되어 있다.
 
 ## 9. 보안
