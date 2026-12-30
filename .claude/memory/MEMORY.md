@@ -5,3 +5,7 @@
 - [한국어로 답변](feedback_korean-responses.md) — 모든 답변은 한국어로 (2026-12-28 교정)
 - [범위 판단을 맡긴 요청은 되묻지 말고 실행](feedback_decide-scope-dont-ask.md) — "관련 없는 것 삭제" 같은 요청에 AskUserQuestion을 거부당함, 직접 판단·보고
 - [STELIONASSET 브랜드 교체(2026-12-29)](project_stelion-rebrand-in-progress.md) — 로그인·대시보드 사이드바에 심볼 로고+대문자 문구 적용 완료, 두 곳을 같이 고칠 것
+- [프로필 삭제, 로그인을 /로 이동(2026-12-30)](project_profile-removed-login-at-root.md) — /login 없음, 리다이렉트 전부 /
+- [배포 도메인 교체 대기(2026-12-30)](project_deploy-domain-pending.md) — Vercel 배포 후 주소 받으면 SITE_URL·공유링크·OG 교체
+- [Tailwind v3 vs shadcn v4 문법 함정](project_tailwind-v3-shadcn-v4-trap.md) — shadcn add 후 v4 문법 변환·forwardRef 필요, 안 하면 조용히 깨짐
+- [dev 서버 중 yarn build 금지](feedback_no-build-while-dev.md) — .next 오염으로 스타일 소실, tsc·lint까지만
