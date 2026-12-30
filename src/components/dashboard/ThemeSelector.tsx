@@ -29,7 +29,7 @@ export default function ThemeSelector() {
             onClick={() => setTheme(value)}
             className={cn(
               'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground',
-              selected && 'bg-background font-medium text-foreground shadow-sm'
+              selected && 'bg-card font-medium text-foreground shadow-sm'
             )}
           >
             <Icon className="size-4" />

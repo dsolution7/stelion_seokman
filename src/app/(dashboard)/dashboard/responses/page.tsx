@@ -24,7 +24,7 @@ interface Props {
 
 function Empty({ message }: { message: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-background px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-16 text-center">
       <span className="flex size-10 items-center justify-center rounded-full bg-muted">
         <Inbox className="size-5 text-muted-foreground" />
       </span>
@@ -108,7 +108,7 @@ export default async function ResponsesPage({ searchParams }: Props) {
                     'max-w-60 truncate rounded-lg border px-3 py-1.5 text-sm transition-colors',
                     f.id === selected.id
                       ? 'border-primary bg-primary text-primary-foreground'
-                      : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
+                      : 'bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
                   )}
                 >
                   {f.title}

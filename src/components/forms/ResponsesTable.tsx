@@ -35,7 +35,7 @@ export default function ResponsesTable({ formId, rows, columns }: ResponsesTable
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border bg-background">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>

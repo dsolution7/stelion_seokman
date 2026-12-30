@@ -34,12 +34,12 @@ export default async function FormListPage() {
       </div>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border bg-background p-4">
+        <div className="rounded-xl border bg-card p-4">
           <dt className="text-xs text-muted-foreground">전체 폼</dt>
           <dd className="mt-1 text-2xl font-semibold tabular-nums">{total}</dd>
         </div>
         {STAT_STATUSES.map((s) => (
-          <div key={s} className="rounded-xl border bg-background p-4">
+          <div key={s} className="rounded-xl border bg-card p-4">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className={cn('size-1.5 rounded-full', FORM_STATUS_DOT[s])} aria-hidden="true" />
               {FORM_STATUS_LABELS[s]}
@@ -50,14 +50,14 @@ export default async function FormListPage() {
       </dl>
 
       {forms.length === 0 ? (
-        <div className="rounded-xl border border-dashed bg-background px-6 py-16 text-center">
+        <div className="rounded-xl border border-dashed bg-card px-6 py-16 text-center">
           <p className="font-medium">아직 만든 설문이 없습니다</p>
           <p className="mt-1 text-sm text-muted-foreground">
             <Link href="/dashboard/forms" className="underline">내 설문</Link>에서 템플릿을 골라 시작해 보세요.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-background">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>

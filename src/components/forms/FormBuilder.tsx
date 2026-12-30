@@ -269,7 +269,7 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                 <span className="text-xs tabular-nums text-muted-foreground">{fields.length} / 100</span>
               </div>
               {fields.length === 0 && (
-                <p className="rounded-xl border border-dashed bg-background p-8 text-center text-sm text-muted-foreground">
+                <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
                   아직 질문이 없습니다. 아래에서 받고 싶은 정보를 추가해보세요.
                 </p>
               )}
@@ -293,7 +293,7 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                 onValueChange={(v) => v && append(newField(v as FormFieldType))}
               >
                 <SelectTrigger
-                  className="h-10 w-full justify-center border-dashed bg-background"
+                  className="h-10 w-full justify-center border-dashed bg-card"
                   aria-label="질문 추가"
                   disabled={fields.length >= 100}
                 >
