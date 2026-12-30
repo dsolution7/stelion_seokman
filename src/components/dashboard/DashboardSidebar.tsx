@@ -1,21 +1,21 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import { logoutAction } from '@/app/actions'
 import type { BuilderRole } from '@/types/auth.types'
 import DashboardNav from '@/components/dashboard/DashboardNav'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import AccountMenu from '@/components/dashboard/AccountMenu'
 import { Button } from '@/components/ui/button'
 
 interface DashboardSidebarProps {
   email: string
   role: BuilderRole
+  name: string | null
+  avatarUrl: string | null
 }
 
 function Brand() {
   return (
-    <Link href="/dashboard/forms" className="flex items-center gap-2 font-semibold tracking-tight">
-      <Image src="/images/stelion-logo.png" alt="" width={24} height={30} />
+    <Link href="/dashboard/forms" className="font-semibold tracking-tight">
       STELIONASSET 폼 빌더
     </Link>
   )
@@ -32,27 +32,17 @@ function LogoutButton({ compact }: { compact?: boolean }) {
   )
 }
 
-// md 이상은 왼쪽 고정 사이드바, 그 아래는 상단 바로 바뀐다. 레이아웃의 md:pl-60과 너비를 맞춘다
-export default function DashboardSidebar({ email, role }: DashboardSidebarProps) {
-  // 이메일 앞글자를 아바타 폴백으로 사용
-  const initials = email.charAt(0).toUpperCase() || '?'
-
+// md 이상은 왼쪽에 떠 있는 카드형 사이드바, 그 아래는 상단 바로 바뀐다. 레이아웃의 md:pl-[17rem](w-60 + 좌우 여백 1rem)과 맞춘다
+export default function DashboardSidebar({ email, role, name, avatarUrl }: DashboardSidebarProps) {
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
+      <aside className="fixed inset-y-4 left-4 z-30 hidden w-60 flex-col rounded-3xl bg-sidebar text-sidebar-foreground shadow-sm md:flex">
         <div className="flex h-14 items-center px-4">
           <Brand />
         </div>
         <DashboardNav className="flex-col px-2 py-2" />
-        <div className="mt-auto flex items-center gap-2 border-t p-3">
-          <Avatar size="sm">
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1 text-xs">
-            <p className="truncate font-medium">{email}</p>
-            <p className="text-muted-foreground">{role === 'admin' ? '관리자' : '클라이언트'}</p>
-          </div>
-          <LogoutButton compact />
+        <div className="mt-auto border-t p-3">
+          <AccountMenu email={email} role={role} name={name} avatarUrl={avatarUrl} />
         </div>
       </aside>
 

@@ -16,7 +16,7 @@ export class CmsApiError extends Error {
 }
 
 interface CmsFetchOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   /** 로그인 사용자의 access token. 소유자 경로(/forms, /forms/{id})는 필수 */
   token?: string

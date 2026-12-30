@@ -19,3 +19,10 @@ export interface LoginCredentials {
   email: string
   password: string
 }
+
+// cms.api GET/PATCH /api/v1/profile 응답(data)
+export interface Profile {
+  email: string
+  full_name: string | null
+  avatar_url: string | null
+}

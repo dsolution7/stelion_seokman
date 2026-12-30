@@ -9,7 +9,7 @@ export type FormInput = Pick<Form, 'slug' | 'title' | 'fields' | 'status'> &
   Partial<Pick<Form, 'description' | 'max_responses' | 'close_at' | 'success_message'>>
 
 /** 소유자 경로 공통: 세션 토큰을 붙이고, 토큰이 거부되면(만료·권한 회수) 쿠키를 지운 뒤 로그인으로 보낸다 */
-async function ownerFetch<T>(path: string, options: Parameters<typeof cmsFetch>[1] = {}): Promise<T> {
+export async function ownerFetch<T>(path: string, options: Parameters<typeof cmsFetch>[1] = {}): Promise<T> {
   const { accessToken } = requireSession()
   try {
     return await cmsFetch<T>(path, { ...options, token: accessToken })
