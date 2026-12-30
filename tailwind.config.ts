@@ -1,47 +1,52 @@
 import type { Config } from 'tailwindcss'
 
+// oklch 토큰은 v3가 알파를 못 붙여 bg-destructive/10 같은 투명도 유틸이 생성되지 않는다.
+// <alpha-value> 자리에 color-mix를 써서 모든 토큰이 /NN 투명도를 받게 한다
+const c = (name: string) => `color-mix(in oklab, var(${name}) calc(<alpha-value> * 100%), transparent)`
+
 const config: Config = {
   darkMode: ['class'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/lib/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
       colors: {
-        background: 'var(--background)',
-        foreground: 'var(--foreground)',
+        background: c('--background'),
+        foreground: c('--foreground'),
         card: {
-          DEFAULT: 'var(--card)',
-          foreground: 'var(--card-foreground)',
+          DEFAULT: c('--card'),
+          foreground: c('--card-foreground'),
         },
         popover: {
-          DEFAULT: 'var(--popover)',
-          foreground: 'var(--popover-foreground)',
+          DEFAULT: c('--popover'),
+          foreground: c('--popover-foreground'),
         },
         primary: {
-          DEFAULT: 'var(--primary)',
-          foreground: 'var(--primary-foreground)',
+          DEFAULT: c('--primary'),
+          foreground: c('--primary-foreground'),
         },
         secondary: {
-          DEFAULT: 'var(--secondary)',
-          foreground: 'var(--secondary-foreground)',
+          DEFAULT: c('--secondary'),
+          foreground: c('--secondary-foreground'),
         },
         muted: {
-          DEFAULT: 'var(--muted)',
-          foreground: 'var(--muted-foreground)',
+          DEFAULT: c('--muted'),
+          foreground: c('--muted-foreground'),
         },
         accent: {
-          DEFAULT: 'var(--accent)',
-          foreground: 'var(--accent-foreground)',
+          DEFAULT: c('--accent'),
+          foreground: c('--accent-foreground'),
         },
         destructive: {
-          DEFAULT: 'var(--destructive)',
+          DEFAULT: c('--destructive'),
         },
-        border: 'var(--border)',
-        input: 'var(--input)',
-        ring: 'var(--ring)',
+        border: c('--border'),
+        input: c('--input'),
+        ring: c('--ring'),
         chart: {
           '1': 'var(--chart-1)',
           '2': 'var(--chart-2)',
@@ -50,20 +55,21 @@ const config: Config = {
           '5': 'var(--chart-5)',
         },
         sidebar: {
-          DEFAULT: 'var(--sidebar)',
-          foreground: 'var(--sidebar-foreground)',
-          primary: 'var(--sidebar-primary)',
-          'primary-foreground': 'var(--sidebar-primary-foreground)',
-          accent: 'var(--sidebar-accent)',
-          'accent-foreground': 'var(--sidebar-accent-foreground)',
-          border: 'var(--sidebar-border)',
-          ring: 'var(--sidebar-ring)',
+          DEFAULT: c('--sidebar'),
+          foreground: c('--sidebar-foreground'),
+          primary: c('--sidebar-primary'),
+          'primary-foreground': c('--sidebar-primary-foreground'),
+          accent: c('--sidebar-accent'),
+          'accent-foreground': c('--sidebar-accent-foreground'),
+          border: c('--sidebar-border'),
+          ring: c('--sidebar-ring'),
         },
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+        '4xl': '2rem',
       },
     },
   },

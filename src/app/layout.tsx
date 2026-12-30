@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
-// Tailwind preflight(globals.css)가 먼저, 기존 디자인(profile.css)이 나중에 와야
-// 같은 element 선택자(body 등) 충돌 시 기존 디자인이 이긴다.
 import './globals.css'
-import '@/styles/profile.css'
 import { Toaster } from '@/components/ui/sonner'
+import { ThemeProvider } from '@/components/ui/theme-provider'
 import { SITE_URL } from '@/lib/site-config'
 
 const OG_IMAGE_URL = `${SITE_URL}/images/gospelfix.jpg`
@@ -61,10 +59,12 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <body>
-        {children}
-        <Toaster position="bottom-center" />
+        <ThemeProvider>
+          {children}
+          <Toaster position="bottom-center" />
+        </ThemeProvider>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-B8HHTC2RFX"
           strategy="afterInteractive"
