@@ -46,6 +46,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast: "cn-toast",
         },
       }}
+      // 모바일 하단 고정 탭바(72px)에 토스트가 가려지지 않게 띄운다
+      mobileOffset={{ bottom: 88 }}
       {...props}
     />
   )
