@@ -1,4 +1,5 @@
 ---
+name: gfix-help
 description: GFix Skills 패키지의 사용법과 커맨드 목록을 보여줍니다
 ---
 

@@ -72,7 +72,7 @@ npx tsc --noEmit  # 타입체크 (strict)
 - [`.claude/rules/component-layers.md`](.claude/rules/component-layers.md) — 새 컴포넌트를 어느 폴더에 둘지
 - [`.claude/rules/shared-component-changes.md`](.claude/rules/shared-component-changes.md) — 공용 컴포넌트는 호출부가 아니라 정의 파일을 고친다
 
-`.claude/commands/gfix-*.md`는 `frontend/`·`admin/` 모노레포 기준 경로가 남아 있어 이 저장소와 맞지 않는다.
+`.claude/skills/gfix-*/SKILL.md`(원래 `commands/`였다가 2027-01-01에 스킬로 옮김)는 `frontend/`·`admin/` 모노레포 기준 경로가 남아 있어 이 저장소와 맞지 않는다.
 
 ## 커밋
 

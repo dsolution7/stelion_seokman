@@ -1,4 +1,5 @@
 ---
+name: gfix-audit
 description: 저장소 전체를 감사하여 중복, 불일치, 미사용 코드를 탐지합니다
 allowed-tools: Read, Glob, Grep, Bash
 ---

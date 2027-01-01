@@ -1,4 +1,5 @@
 ---
+name: gfix-review
 description: Next.js + Supabase 스택에 특화된 코드 리뷰를 수행합니다
 argument-hint: "[파일 경로 또는 기능 설명] (비우면 최근 변경 파일 자동 감지)"
 allowed-tools: Read, Glob, Grep, Bash

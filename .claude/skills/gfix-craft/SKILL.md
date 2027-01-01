@@ -1,4 +1,5 @@
 ---
+name: gfix-craft
 description: GFix Craft 결정 사다리를 적용하여 최소 구현으로 기능을 완성합니다
 argument-hint: <구현할 기능 설명>
 allowed-tools: Read, Glob, Grep, Bash

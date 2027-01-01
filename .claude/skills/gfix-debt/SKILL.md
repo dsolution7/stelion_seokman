@@ -1,4 +1,5 @@
 ---
+name: gfix-debt
 description: 코드베이스의 기술 부채를 수집하고 우선순위별 행동 목록을 생성합니다
 allowed-tools: Read, Glob, Grep, Bash
 ---

@@ -1,4 +1,5 @@
 ---
+name: gfix-gain
 description: Next.js/Supabase 프로젝트의 성능 개선 기회를 분석합니다
 allowed-tools: Read, Glob, Grep, Bash
 ---
