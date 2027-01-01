@@ -9,6 +9,8 @@ export interface FormTemplate {
   title: string
   /** 카드 배경색 (밝은 파스텔이라 라이트·다크 모두 같은 색을 쓴다) */
   tone: string
+  /** 카드 오른쪽 아래 3D 일러스트 (public/images/templates) */
+  illustration: string
   /** 호출할 때마다 새 질문 id(uuid)가 필요해서 값이 아니라 함수로 둔다 */
   buildFields: () => FormField[]
 }
@@ -28,6 +30,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     label: '객관식',
     title: '객관식 설문',
     tone: 'bg-[#f3e6cf]',
+    illustration: '/images/templates/multiple-choice.png',
     buildFields: () => [question('radio', '질문을 입력하세요', { options: ['보기 1', '보기 2', '보기 3'] })],
   },
   {
@@ -35,6 +38,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     label: '객관식 (복수 선택)',
     title: '객관식 설문 (복수 선택)',
     tone: 'bg-[#f1d9de]',
+    illustration: '/images/templates/multiple-choice-multi.png',
     buildFields: () => [question('checkbox', '해당하는 것을 모두 선택하세요', { options: ['보기 1', '보기 2', '보기 3'] })],
   },
   {
@@ -42,6 +46,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     label: '주관식 서술형',
     title: '주관식 설문',
     tone: 'bg-[#d8dff4]',
+    illustration: '/images/templates/essay.png',
     buildFields: () => [question('long_text', '자유롭게 의견을 적어 주세요')],
   },
   {
@@ -49,6 +54,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     label: '별점형',
     title: '만족도 설문',
     tone: 'bg-[#d6ecdc]',
+    illustration: '/images/templates/rating.png',
     buildFields: () => [question('radio', '서비스에 얼마나 만족하셨나요?', { required: true, options: RATING_OPTIONS })],
   },
   {
@@ -56,6 +62,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     label: '객관식 + 주관식',
     title: '객관식 + 주관식 설문',
     tone: 'bg-[#e4e5e8]',
+    illustration: '/images/templates/choice-essay.png',
     buildFields: () => [
       question('radio', '질문을 입력하세요', { options: ['보기 1', '보기 2', '보기 3'] }),
       question('long_text', '그 이유를 적어 주세요'),
