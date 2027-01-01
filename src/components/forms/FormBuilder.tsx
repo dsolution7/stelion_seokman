@@ -48,9 +48,9 @@ const ADD_ITEMS = Object.fromEntries(BUILDER_FIELD_TYPES.map((t) => [t, FIELD_TY
 // 헤더의 주 동작(저장·게시) 버튼 색
 const SAVE_BUTTON_CLASS = 'bg-emerald-500 text-white hover:bg-emerald-600'
 
+// 게시는 헤더의 "게시" 버튼이 맡으므로(모바일에서도 sticky로 항상 보인다) 카드에는 두지 않는다
 const STATUS_ACTIONS: { status: FormStatus; label: string }[] = [
   { status: 'draft', label: '초안으로' },
-  { status: 'published', label: '게시하기' },
   { status: 'closed', label: '마감하기' },
 ]
 
@@ -323,7 +323,7 @@ export default function FormBuilder({ form: initialForm }: { form: Form }) {
                     key={a.status}
                     type="button"
                     size="sm"
-                    variant={a.status === 'published' ? 'default' : 'outline'}
+                    variant="outline"
                     disabled={isChangingStatus || isSaving}
                     onClick={() => changeStatus(a.status)}
                   >
