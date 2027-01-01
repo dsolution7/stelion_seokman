@@ -19,7 +19,9 @@ export default function AccountMenu({
   role,
   name,
   avatarUrl,
+  compact = false,
 }: {
+  compact?: boolean
   email: string
   role: BuilderRole
   name: string | null
@@ -35,18 +37,34 @@ export default function AccountMenu({
       {/* 팝업은 포털로 렌더링돼 폼 안에 둘 수 없으니, 메뉴 밖의 폼을 항목에서 제출한다 */}
       <form ref={logoutFormRef} action={logoutAction} className="hidden" />
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex w-full items-center gap-2 rounded-xl p-2 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[popup-open]:bg-muted">
+        {/* compact: 모바일 상단 바용. 아바타만 보이는 40px 터치 영역이고 메뉴는 아래로 펼친다 */}
+        <DropdownMenuTrigger
+          aria-label={compact ? '계정 메뉴' : undefined}
+          className={
+            compact
+              ? 'flex size-10 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[popup-open]:bg-muted'
+              : 'flex w-full items-center gap-2 rounded-xl p-2 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[popup-open]:bg-muted'
+          }
+        >
           <Avatar>
             {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-          <div className="min-w-0 flex-1 text-xs">
-            <p className="truncate font-medium">{displayName}</p>
-            <p className="text-muted-foreground">{role === 'admin' ? '관리자' : '클라이언트'}</p>
-          </div>
-          <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
+          {!compact && (
+            <>
+              <div className="min-w-0 flex-1 text-xs">
+                <p className="truncate font-medium">{displayName}</p>
+                <p className="text-muted-foreground">{role === 'admin' ? '관리자' : '클라이언트'}</p>
+              </div>
+              <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
+            </>
+          )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" className="w-[var(--anchor-width)] min-w-48">
+        <DropdownMenuContent
+          side={compact ? 'bottom' : 'top'}
+          align={compact ? 'end' : 'start'}
+          className={compact ? 'min-w-48' : 'w-[var(--anchor-width)] min-w-48'}
+        >
           <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
             <Settings />
             설정

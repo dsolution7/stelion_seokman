@@ -13,9 +13,44 @@ const NAV_ITEMS = [
   { href: '/dashboard/responses', label: '응답', icon: Inbox, match: (p: string) => p.startsWith('/dashboard/responses') },
 ]
 
-// 활성 표시에 usePathname이 필요한 부분만 클라이언트로 떼어 사이드바 나머지는 서버 컴포넌트로 둔다
-export default function DashboardNav({ className }: { className?: string }) {
+// 활성 표시에 usePathname이 필요한 부분만 클라이언트로 떼어 사이드바 나머지는 서버 컴포넌트로 둔다.
+// sidebar: 데스크톱 사이드바의 세로 목록, tabbar: 모바일 하단 고정 탭 바(메뉴 3개가 상단 바에 안 들어가 글자가 꺾였다)
+export default function DashboardNav({ className, variant = 'sidebar' }: { className?: string; variant?: 'sidebar' | 'tabbar' }) {
   const pathname = usePathname()
+
+  if (variant === 'tabbar') {
+    return (
+      <nav
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/90 px-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden',
+          className
+        )}
+        aria-label="대시보드 메뉴"
+      >
+        {NAV_ITEMS.map(({ href, label, icon: Icon, match }) => {
+          const active = match(pathname)
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              className="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground"
+            >
+              <span
+                className={cn(
+                  'flex h-7 w-14 items-center justify-center rounded-full transition-colors',
+                  active && 'bg-sidebar-accent text-foreground'
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
+              <span className={cn('whitespace-nowrap', active && 'font-medium text-foreground')}>{label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+    )
+  }
 
   return (
     <nav className={cn('flex gap-1', className)} aria-label="대시보드 메뉴">
