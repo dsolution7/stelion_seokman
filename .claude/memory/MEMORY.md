@@ -9,4 +9,6 @@
 - [배포 도메인 교체 대기(2026-12-30)](project_deploy-domain-pending.md) — Vercel 배포 후 주소 받으면 SITE_URL·공유링크·OG 교체
 - [Tailwind v3 vs shadcn v4 문법 함정](project_tailwind-v3-shadcn-v4-trap.md) — shadcn add 후 v4 문법 변환·forwardRef 필요, 안 하면 조용히 깨짐
 - [dev 서버 중 yarn build 금지](feedback_no-build-while-dev.md) — .next 오염으로 스타일 소실, tsc·lint까지만
+- [UI 작업은 Figma(stelion_seokman.design) 기준으로 동일 반영](feedback_figma-design-source-of-truth.md) — 사용자 강조 사항, 전담 에이전트 figma-design-sync, fileKey r9CuJp6DieJEsr0I5KXyhg
+- [Figma 반영·모바일 탭바·게시 버튼 단일화(2027-01-01, 미커밋)](project_figma-mobile-ui-2027-01-01.md) — 초록 primary, 하단 탭바 5개 초과 시 더보기 정책, 템플릿 갤러리 재현 보류
 - [프로필 설정·회색 테마 작업(2026-12-30)](project_dashboard-profile-and-theme-2026-12-30.md) — 커밋·푸시·마이그레이션 005 실행 완료, 후속 Minor 남음, 카드는 bg-card·바탕은 bg-background
