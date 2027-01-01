@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Noto_Sans_KR } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
@@ -9,6 +10,13 @@ const OG_IMAGE_URL = `${SITE_URL}/images/gospelfix.jpg`
 const TITLE = '소윤호 | GospelFix 대표 - AI AGENT 자동화 솔루션'
 const DESCRIPTION =
   '소윤호 - GospelFix(가스펄픽스) 대표. 당신의 비즈니스를 위한 차세대 AI AGENT 자동화 솔루션'
+
+// 피그마 디자인 시스템의 본문 폰트. tailwind.config.ts의 fontFamily.sans가 이 변수를 쓴다
+const notoSansKr = Noto_Sans_KR({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-noto-sans-kr',
+})
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -59,7 +67,7 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang="ko" className={notoSansKr.variable} suppressHydrationWarning>
       <body>
         <ThemeProvider>
           {children}

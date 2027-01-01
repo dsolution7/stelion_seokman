@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import defaultTheme from 'tailwindcss/defaultTheme'
 
 // oklch 토큰은 v3가 알파를 못 붙여 bg-destructive/10 같은 투명도 유틸이 생성되지 않는다.
 // <alpha-value> 자리에 color-mix를 써서 모든 토큰이 /NN 투명도를 받게 한다
@@ -14,6 +15,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-noto-sans-kr)', ...defaultTheme.fontFamily.sans],
+      },
       colors: {
         background: c('--background'),
         foreground: c('--foreground'),
